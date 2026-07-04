@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARSOtech - Cockpit Pro</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #0284c7;
+            --success-color: #22c55e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --warning-color: #eab308;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 15px;
+            top: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: none;
+            font-size: 1.2rem;
+        }
+
+        h1 { margin: 0; font-size: 1.3rem; letter-spacing: 1px; }
+        .subtitle { font-size: 0.75rem; color: var(--accent-color); font-weight: bold; margin-top: 3px; }
+
+        main {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            box-sizing: border-box;
+            flex: 1;
+        }
+
+        /* Système de pages */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Menu d'accueil */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .menu-btn {
+            background-color: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px 15px;
+            text-align: center;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: transform 0.1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-btn:active { transform: scale(0.95); background-color: #334155; }
+        .menu-btn i { font-size: 2rem; }
+
+        /* Styles des Cartes/Sections */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 6px;
+        }
+
+        /* Objectifs & Jauge */
+        .progress-container {
+            background-color: #334155;
+            border-radius: 20px;
+            height: 15px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, var(--accent-color), var(--success-color));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Listes de tâches */
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px;
+            background-color: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        .task-item input { margin-top: 3px; cursor: pointer; }
+
+        /* Formulaires d'ajout */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        input[type="text"], input[type="date"], textarea {
+            flex: 1;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: var(--text-main);
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+        .btn-add {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Finances */
+        .finance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0f172a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .finance-value { font-size: 1.2rem; font-weight: bold; color: var(--success-color); }
+        .finance-actions button {
+            background-color: #334155;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .sauna-banner {
+            background-color: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--success-color);
+            color: #4ade80;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="back-btn" class="back-btn" onclick="showPage('home')"><i class="fa-solid fa-arrow-left"></i></div>
+        <h1 id="header-title">ARSOtech</h1>
+        <div class="subtitle">SYSTEM ENGINE CONTROL</div>
+    </header>
+
+    <main>
+        <div id="page-home" class="page active">
+            <div class="menu-grid">
+                <div class="menu-btn" onclick="showPage('agenda')">
+                    <i class="fa-solid fa-calendar-days" style="color: var(--accent-color);"></i>
+                    <span>Agenda / Suivi</span>
+                </div>
+                <div class="menu-btn" onclick="showPage('finance')">
+                    <i class="fa-solid fa-wallet" style="color: var(--success-color);"></i>
+                    <span>Finances</span>
+                </div>
+                <div class="menu-btn" onclick="showPage('notes')">
+                    <i class="fa-solid fa-pen-to-square" style="color: #cbd5e1;"></i>
+                    <span>Notes & Idées</span>
+                </div>
+                <div class="menu-btn" onclick="showPage('objectifs')">
+                    <i class="fa-solid fa-bullseye" style="color: var(--warning-color);"></i>
+                    <span>Objectifs</span>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 25px;">
+                <div class="card-title"><i class="fa-solid fa-bolt"></i> Statut du Jour</div>
+                <div id="home-progress-text" style="font-size: 0.85rem; color: var(--text-muted);">0 tâches en attente</div>
+            </div>
+        </div>
+
+        <div id="page-agenda" class="page">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-clock"></i> Tâches actives (Restent jusqu'à cochées)</div>
+                <div id="active-tasks-list">
+                    </div>
+                <div class="input-group">
+                    <input type="text" id="new-task-input" placeholder="Ajouter une tâche impérative...">
+                    <button class="btn-add" onclick="addNewTask()"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-calendar-list"></i> Rendez-vous & Programme du jour</div>
+                <div id="events-list">
+                    </div>
+                <div class="input-group" style="flex-direction: column; gap: 5px;">
+                    <input type="text" id="new-event-text" placeholder="Description (ex: Maintenance Goma Volcan)">
+                    <div style="display:flex; gap: 5px;">
+                        <input type="date" id="new-event-date">
+                        <button class="btn-add" onclick="addNewEvent()" style="width: 50px;"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-finance" class="page">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-vault"></i> Coffres d'épargne</div>
+                
+                <div class="finance-row">
+                    <div>
+                        <div style="font-weight:600;">Atelier (ESP32 / 3D)</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Objectif : Matériel Fév 2027</div>
+                    </div>
+                    <div class="finance-value" id="val-atelier">0 USD</div>
+                    <div class="finance-actions">
+                        <button onclick="adjustFinance('atelier', 15)">+15$</button>
+                        <button onclick="adjustFinance('atelier', -15)" style="background-color:#991b1b;">-</button>
+                    </div>
+                </div>
+
+                <div class="finance-row">
+                    <div>
+                        <div style="font-weight:600;">Commerce de Soutien</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Fonds de roulement fournitures</div>
+                    </div>
+                    <div class="finance-value" id="val-commerce">0 USD</div>
+                    <div class="finance-actions">
+                        <button onclick="adjustFinance('commerce', 7.5)">+7.5$</button>
+                        <button onclick="adjustFinance('commerce', -7.5)" style="background-color:#991b1b;">-</button>
+                    </div>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-top:10px;">
+                    💡 Coche/Ajoute dès que tu mets de côté après un chantier ou une semaine validée.
+                </p>
+            </div>
+        </div>
+
+        <div id="page-notes" class="page">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-keyboard"></i> Bloc-notes de chantier</div>
+                <textarea id="note-input" rows="10" placeholder="Note ici des pannes rencontrées, mesures de tension, idées d'automatisation ou requêtes de code pour Gemini..."></textarea>
+                <button class="btn-add" onclick="copyNotesToClipboard()" style="width:100%; margin-top:10px; padding:12px; background-color:var(--accent-color);">
+                    <i class="fa-solid fa-copy"></i> Copier les notes pour Gemini
+                </button>
+            </div>
+        </div>
+
+        <div id="page-objectifs" class="page">
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Progression Globale Juillet</div>
+                <div id="progress-text" style="font-size: 0.85rem; margin-bottom: 5px;">0% validé</div>
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+            <div id="sauna-banner" class="sauna-banner" style="display: none;">
+                ☀️ Weekend de réussite ! Tu as validé des paliers essentiels. Profite d'un repos total sans écrans !
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // État de l'application persistant
+        let appState = JSON.parse(localStorage.getItem('arsotech_pro_state')) || {
+            tasks: [
+                { id: 1, text: "Vie : Premier Batch Cooking (repas de la semaine prêts)", completed: false },
+                { id: 2, text: "Vie : Préparer la ration de survie (arachides/eau)", completed: false },
+                { id: 3, text: "Tech : Créer un compte sur Wokwi.com et ouvrir un projet vide", completed: false },
+                { id: 4, text: "Tech (Wokwi) : Brancher un ESP32 et un capteur de température", completed: false },
+                { id: 5, text: "Tech (Wokwi) : Programmer la logique du relais avec Hystérésis", completed: false }
+            ],
+            events: [],
+            financeAtelier: 0,
+            financeCommerce: 0,
+            notes: ""
+        };
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.className = 'page';
+            document.getElementById(`page-${pageId}`).classList.add('active');
+
+            const backBtn = document.getElementById('back-btn');
+            const headerTitle = document.getElementById('header-title');
+
+            if (pageId === 'home') {
+                backBtn.style.display = 'none';
+                headerTitle.innerText = "ARSOtech";
+            } else {
+                backBtn.style.display = 'block';
+                headerTitle.innerText = pageId.toUpperCase();
+            }
+            renderAll();
+        }
+
+        // Gestion des Tâches (Agenda)
+        function renderTasks() {
+            const list = document.getElementById('active-tasks-list');
+            list.innerHTML = "";
+            
+            // On ne filtre PAS les non-cochées pour l'affichage, on affiche tout mais les cochées vont disparaître après rafraîchissement si on veut, ou rester temporairement. 
+            // Amélioration demandée : "apparaîtront jusqu'à être cochées"
+            const activeTasks = appState.tasks.filter(t => !t.completed);
+
+            if(activeTasks.length === 0) {
+                list.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:10px;">Aucune tâche urgente en attente. Félicitations !</div>`;
+            }
+
+            activeTasks.forEach(task => {
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.addEventListener('change', () => {
+                    task.completed = true;
+                    saveState();
+                    setTimeout(renderAll, 300); // Laisse le temps de voir le clic
+                });
+
+                const label = document.createElement('label');
+                label.innerText = task.text;
+
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                list.appendChild(item);
+            });
+
+            document.getElementById('home-progress-text').innerText = `${activeTasks.length} tâche(s) impérative(s) en attente.`;
+        }
+
+        function addNewTask() {
+            const input = document.getElementById('new-task-input');
+            if(input.value.trim() === "") return;
+            
+            appState.tasks.push({
+                id: Date.now(),
+                text: input.value.trim(),
+                completed: false
+            });
+            input.value = "";
+            saveState();
+            renderAll();
+        }
+
+        // Gestion des Evénements/Rendez-vous
+        function renderEvents() {
+            const list = document.getElementById('events-list');
+            list.innerHTML = "";
+
+            if(appState.events.length === 0) {
+                list.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:10px;">Aucun rendez-vous ou maintenance planifié.</div>`;
+            }
+
+            // Trier par date
+            appState.events.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+            appState.events.forEach((ev, index) => {
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                item.style.borderLeft = '3px solid var(--warning-color)';
+                item.style.justifyContent = 'space-between';
+                
+                const dateFormated = ev.date ? new Date(ev.date).toLocaleDateString('fr-FR') : 'Sans date';
+
+                item.innerHTML = `
+                    <div>
+                        <span style="color:var(--warning-color); font-weight:bold; margin-right:5px;">[${dateFormated}]</span>
+                        <span>${ev.text}</span>
+                    </div>
+                    <i class="fa-solid fa-trash" style="color:#b91c1c; cursor:pointer;" onclick="deleteEvent(${index})"></i>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function addNewEvent() {
+            const textInput = document.getElementById('new-event-text');
+            const dateInput = document.getElementById('new-event-date');
+
+            if(textInput.value.trim() === "") return;
+
+            appState.events.push({
+                text: textInput.value.trim(),
+                date: dateInput.value
+            });
+
+            textInput.value = "";
+            dateInput.value = "";
+            saveState();
+            renderAll();
+        }
+
+        function deleteEvent(index) {
+            appState.events.splice(index, 1);
+            saveState();
+            renderAll();
+        }
+
+        // Finances
+        function adjustFinance(type, amount) {
+            if(type === 'atelier') {
+                appState.financeAtelier = Math.max(0, appState.financeAtelier + amount);
+            } else {
+                appState.financeCommerce = Math.max(0, appState.financeCommerce + amount);
+            }
+            saveState();
+            renderAll();
+        }
+
+        // Objectifs & Progression globale
+        function renderMetrics() {
+            document.getElementById('val-atelier').innerText = `${appState.financeAtelier} USD`;
+            document.getElementById('val-commerce').innerText = `${appState.financeCommerce} USD`;
+
+            const total = appState.tasks.length;
+            const completed = appState.tasks.filter(t => t.completed).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${percent}% validé (${completed}/${total} tâches de fond)`;
+
+            const banner = document.getElementById('sauna-banner');
+            if(percent >= 40) {
+                banner.style.display = 'block';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        // Notes
+        document.getElementById('note-input').value = appState.notes;
+        document.getElementById('note-input').addEventListener('input', (e) => {
+            appState.notes = e.target.value;
+            saveState();
+        });
+
+        function copyNotesToClipboard() {
+            navigator.clipboard.writeText(`=== RAPPORT CHANTIER / CODE ARSOtech ===\n\n${appState.notes}`);
+            alert("Notes copiées ! Tu peux me les coller directement ici.");
+        }
+
+        // Persistance
+        function saveState() {
+            localStorage.setItem('arsotech_pro_state', JSON.stringify(appState));
+        }
+
+        function renderAll() {
+            renderTasks();
+            renderEvents();
+            renderMetrics();
+        }
+
+        // Démarrage
+        renderAll();
+    </script>
+</body>
+</html>
